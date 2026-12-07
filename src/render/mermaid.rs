@@ -209,12 +209,12 @@ where
         f.is_root(node)
             // Special case for filtered graphs.
             || f.parent(node)
-                .map_or(true, |p| !self.graph.contains_node(p))
+                .is_none_or(|p| !self.graph.contains_node(p))
     }
 
     /// Helper function to check if a node is a leaf in the hierarchy.
     fn is_leaf(&self, node: NodeIndex<G::NodeIndexBase>) -> bool {
-        self.forest.map_or(true, |f| !f.has_children(node))
+        self.forest.is_none_or(|f| !f.has_children(node))
     }
 
     /// Returns the children of a node in the hierarchy.

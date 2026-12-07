@@ -36,7 +36,7 @@ This project is licensed under Apache License, Version 2.0 ([LICENSE][] or http:
   [build_status]: https://github.com/Quantinuum/portgraph/actions/workflows/ci.yml/badge.svg
   [crates]: https://img.shields.io/crates/v/portgraph
   [LICENSE]: LICENCE
-  [msrv]: https://img.shields.io/badge/rust-1.75.0%2B-blue.svg?maxAge=3600
+  [msrv]: https://img.shields.io/badge/rust-1.85.0%2B-blue.svg?maxAge=3600
   [codecov]: https://img.shields.io/codecov/c/gh/Quantinuum/portgraph?logo=codecov
   [codspeed]: https://img.shields.io/endpoint?url=https://codspeed.io/badge.json
   [CHANGELOG]: CHANGELOG.md

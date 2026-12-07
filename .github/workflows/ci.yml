@@ -128,7 +128,7 @@ jobs:
         id: toolchain
         uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: "1.75"
+          toolchain: "1.85"
       - name: Install nightly toolchain
         uses: dtolnay/rust-toolchain@master
         with:
@@ -139,12 +139,12 @@ jobs:
       - uses: cargo-bins/cargo-binstall@main
       - name: Install minimal-version test tools
         run: |
-          # Use the tools' published lockfiles if binstall has to build them with Rust 1.75.
+          # Use the tools' published lockfiles if binstall has to build them with the MSRV toolchain.
           cargo binstall --no-confirm --locked cargo-hack@0.6.38 cargo-minimal-versions@0.1.32
       - name: Pin transitive dependencies not compatible with our MSRV
         # Add new dependencies as needed if the check fails due incorrectly set minimum versions in transitive dependencies,
         # you will see a message like:
-        # "package `XXX` cannot be built because it requires rustc YYY or newer, while the currently active rustc version is 1.75.0"
+        # "package `XXX` cannot be built because it requires rustc YYY or newer, while the currently active rustc version is ZZZ"
         run: |
           rm Cargo.lock
           cargo add -p portgraph derive_more@=2.0.1
