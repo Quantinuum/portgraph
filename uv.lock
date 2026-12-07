@@ -1,0 +1,15 @@
+version = 1
+revision = 5
+requires-python = ">=3.14"
+
+[manifest.dependency-groups]
+dev = [{ name = "schematic-supertest", specifier = ">=0.1.2" }]
+
+[[package]]
+name = "schematic-supertest"
+version = "0.1.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/bc/e8/95c3b341c3694a6815b82a74667d0c0865711e8e485594b0e5eb0d27e809/schematic_supertest-0.1.2.tar.gz", hash = "sha256:3df45b1e2cc701a6575816ef50f84abc41289e0d38b49f82bb6b16911d94ab3c", size = 8259, upload-time = "2026-10-30T05:22:43.925Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d7/5b/f335b5097cd4d226a2c72c143d10c62f15fb77318456da72de8bc092f465/schematic_supertest-0.1.2-py3-none-any.whl", hash = "sha256:beb39f175dcc72fb7e22f88609f3d3b252285e0222b4284edc4866038e049a66", size = 8328, upload-time = "2026-10-30T05:22:42.725Z" },
+]
