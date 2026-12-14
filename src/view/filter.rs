@@ -232,7 +232,7 @@ where
 
     fn link_count(&self) -> usize {
         self.nodes_iter()
-            .flat_map(|node| self.all_links(node))
+            .flat_map(|node| self.output_links(node))
             .count()
     }
 }
@@ -270,5 +270,23 @@ where
             return None;
         }
         Some(to)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{LinkMut, PortGraph, PortMut};
+
+    #[rstest::rstest]
+    fn count_filtered_links_once() {
+        let mut graph: PortGraph = PortGraph::new();
+        let source = graph.add_node(0, 1);
+        let target = graph.add_node(1, 0);
+        graph.link_nodes(source, 0, target, 0).unwrap();
+
+        let keep_all: NodeFilter<(), u32> = |_, _| true;
+        let view = NodeFiltered::new_node_filtered(&graph, keep_all, ());
+        assert_eq!(view.link_count(), 1);
     }
 }
