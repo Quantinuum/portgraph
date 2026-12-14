@@ -96,7 +96,7 @@ impl<P: IndexBase> Boundary<P> {
     }
 
     /// Returns an iterator over the input or output ports in the boundary.
-    pub fn ports(&self, dir: Direction) -> impl Iterator<Item = BoundaryPort> {
+    pub fn ports(&self, dir: Direction) -> impl Iterator<Item = BoundaryPort> + use<P> {
         let num_ports = match dir {
             Direction::Incoming => self.inputs.len(),
             Direction::Outgoing => self.outputs.len(),
@@ -109,13 +109,13 @@ impl<P: IndexBase> Boundary<P> {
 
     /// Returns an iterator over the input ports in the boundary.
     #[inline]
-    pub fn inputs(&self) -> impl Iterator<Item = BoundaryPort> {
+    pub fn inputs(&self) -> impl Iterator<Item = BoundaryPort> + use<P> {
         self.ports(Direction::Incoming)
     }
 
     /// Returns an iterator over the output ports in the boundary.
     #[inline]
-    pub fn outputs(&self) -> impl Iterator<Item = BoundaryPort> {
+    pub fn outputs(&self) -> impl Iterator<Item = BoundaryPort> + use<P> {
         self.ports(Direction::Outgoing)
     }
 

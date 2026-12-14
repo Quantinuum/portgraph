@@ -221,11 +221,10 @@ where
         K: Eq,
     {
         // Ensure that there is enough capacity
-        if let Some(max_index) = keys.iter().map(|i| (*i).into()).max() {
-            if max_index >= self.data.len() {
+        if let Some(max_index) = keys.iter().map(|i| (*i).into()).max()
+            && max_index >= self.data.len() {
                 self.resize_for_get_mut(max_index + 1);
-            }
-        };
+            };
 
         // Collect pointers for all indices
         let mut ptrs: [MaybeUninit<*mut V>; N] = [MaybeUninit::uninit(); N];

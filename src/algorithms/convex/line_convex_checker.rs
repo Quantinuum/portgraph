@@ -447,7 +447,7 @@ impl<G: LinkView> LineConvexChecker<G> {
         &self,
         &LineInterval { min, max }: &LineInterval,
         line_index: LineIndex,
-    ) -> impl Iterator<Item = NodeIndex<G::NodeIndexBase>> + '_ {
+    ) -> impl Iterator<Item = NodeIndex<G::NodeIndexBase>> + '_ + use<'_, G> {
         self.line_nodes_from(min, line_index)
             .take_while(move |&n| self.get_position(n) <= max)
     }

@@ -498,9 +498,9 @@ impl IndexBase for u8 {
     }
 
     #[inline(always)]
-    unsafe fn to_nonzero_unchecked(self) -> Self::NonZero {
+    unsafe fn to_nonzero_unchecked(self) -> Self::NonZero { unsafe {
         Self::NonZero::new_unchecked(self)
-    }
+    }}
 
     #[inline(always)]
     fn from_nonzero(nonzero: Self::NonZero) -> Self {
@@ -516,9 +516,9 @@ impl IndexBase for u16 {
     }
 
     #[inline(always)]
-    unsafe fn to_nonzero_unchecked(self) -> Self::NonZero {
+    unsafe fn to_nonzero_unchecked(self) -> Self::NonZero { unsafe {
         Self::NonZero::new_unchecked(self)
-    }
+    }}
 
     #[inline(always)]
     fn from_nonzero(nonzero: Self::NonZero) -> Self {
@@ -534,9 +534,9 @@ impl IndexBase for u32 {
     }
 
     #[inline(always)]
-    unsafe fn to_nonzero_unchecked(self) -> Self::NonZero {
+    unsafe fn to_nonzero_unchecked(self) -> Self::NonZero { unsafe {
         Self::NonZero::new_unchecked(self)
-    }
+    }}
 
     #[inline(always)]
     fn from_nonzero(nonzero: Self::NonZero) -> Self {
@@ -552,9 +552,9 @@ impl IndexBase for u64 {
     }
 
     #[inline(always)]
-    unsafe fn to_nonzero_unchecked(self) -> Self::NonZero {
+    unsafe fn to_nonzero_unchecked(self) -> Self::NonZero { unsafe {
         Self::NonZero::new_unchecked(self)
-    }
+    }}
 
     #[inline(always)]
     fn from_nonzero(nonzero: Self::NonZero) -> Self {
@@ -570,9 +570,9 @@ impl IndexBase for usize {
     }
 
     #[inline(always)]
-    unsafe fn to_nonzero_unchecked(self) -> Self::NonZero {
+    unsafe fn to_nonzero_unchecked(self) -> Self::NonZero { unsafe {
         Self::NonZero::new_unchecked(self)
-    }
+    }}
 
     #[inline(always)]
     fn from_nonzero(nonzero: Self::NonZero) -> Self {
