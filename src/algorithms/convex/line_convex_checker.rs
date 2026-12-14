@@ -213,11 +213,9 @@ impl<G: LinkView> LineConvexChecker<G> {
     /// In other words, check if there is a path in `self.graph()` from an end
     /// of one interval to the start of another.
     pub fn is_convex_by_intervals(&self, intervals: &LineIntervals) -> bool {
-        let max_start_pos = intervals
-            .values()
-            .map(|LineInterval { min, .. }| min)
-            .max()
-            .unwrap();
+        let Some(max_start_pos) = intervals.values().map(|interval| interval.min).max() else {
+            return true;
+        };
         let mut future_nodes = VecDeque::from_iter(intervals.iter().filter_map(
             |(line, LineInterval { max, .. })| {
                 let ind = self.find_index(line, max).expect("max not on line");
@@ -654,7 +652,8 @@ impl<G: LinkView> ConvexChecker for LineConvexChecker<G> {
     ) -> bool {
         let pre_outputs: BTreeSet<_> = outputs
             .into_iter()
-            .filter_map(|p| Some(self.graph.port_link(p)?.into()))
+            .flat_map(|port| self.graph.port_links(port))
+            .map(|(_, input)| input.into())
             .collect();
         if inputs.into_iter().any(|p| pre_outputs.contains(&p)) {
             return false;

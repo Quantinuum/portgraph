@@ -134,7 +134,8 @@ impl<G: LinkView> ConvexChecker for TopoConvexChecker<G> {
     ) -> bool {
         let pre_outputs: BTreeSet<_> = outputs
             .into_iter()
-            .filter_map(|p| Some(self.graph.port_link(p)?.into()))
+            .flat_map(|port| self.graph.port_links(port))
+            .map(|(_, input)| input.into())
             .collect();
         if inputs.into_iter().any(|p| pre_outputs.contains(&p)) {
             return false;

@@ -150,6 +150,33 @@ mod tests {
         }
     }
 
+    #[rstest]
+    #[case::topological(ConvexCheckerVariants::new_topo())]
+    #[case::line(ConvexCheckerVariants::new_line())]
+    #[cfg_attr(miri, ignore = "bitvec 1.1.1 fails Miri Stacked Borrows checks")]
+    fn convexity_checks_shared_boundary_links(
+        #[case] mut checker: ConvexCheckerVariants<crate::MultiPortGraph>,
+    ) {
+        let mut graph = crate::MultiPortGraph::new();
+        let source = graph.add_node(0, 1);
+        let left = graph.add_node(1, 0);
+        let right = graph.add_node(1, 0);
+        graph.link_nodes(source, 0, left, 0).unwrap();
+        graph.link_nodes(source, 0, right, 0).unwrap();
+        checker.init(graph.clone());
+        let output = graph.output(source, 0).unwrap();
+        for target in [left, right] {
+            let input = graph.input(target, 0).unwrap();
+            assert!(!checker.is_convex([source, target], [input], [output]));
+        }
+    }
+
+    #[rstest]
+    fn empty_selection_is_line_convex() {
+        let graph = PortGraph::new();
+        assert!(LineConvexChecker::new(&graph).is_convex([], [], []));
+    }
+
     pub(super) fn graph() -> (PortGraph, [NodeIndex; 7]) {
         let mut g = PortGraph::new();
         let i1 = g.add_node(0, 2);
