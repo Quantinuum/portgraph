@@ -688,10 +688,11 @@ mod test {
                         (b, a)
                     };
                     if let Some(b_pos) = order.iter().position(|&n| n == nodes[b])
-                        && !roots.contains(&nodes[b]) {
-                            let a_pos = order.iter().position(|&n| n == nodes[a]).unwrap();
-                            assert!(a_pos < b_pos, "predecessor emitted after merge");
-                        }
+                        && !roots.contains(&nodes[b])
+                    {
+                        let a_pos = order.iter().position(|&n| n == nodes[a]).unwrap();
+                        assert!(a_pos < b_pos, "predecessor emitted after merge");
+                    }
                 }
             }
         }

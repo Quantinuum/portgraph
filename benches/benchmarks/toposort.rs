@@ -1,5 +1,5 @@
-use criterion::{criterion_group, Criterion};
-use portgraph::{algorithms, Direction};
+use criterion::{Criterion, criterion_group};
+use portgraph::{Direction, algorithms};
 
 use crate::helpers::*;
 

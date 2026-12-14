@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use itertools::Itertools;
 use smallvec::SmallVec;
 
-use crate::algorithms::{toposort, TopoSort};
+use crate::algorithms::{TopoSort, toposort};
 use crate::boundary::Boundary;
 use crate::{Direction, LinkView, NodeIndex, PortIndex, PortView, SecondaryMap, UnmanagedDenseMap};
 

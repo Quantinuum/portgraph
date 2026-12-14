@@ -228,11 +228,11 @@ mod test {
 
     use rstest::{fixture, rstest};
 
-    use crate::render::MermaidLayout;
-    use crate::view::Region;
     use crate::LinkMut;
     use crate::PortMut;
     use crate::PortView;
+    use crate::render::MermaidLayout;
+    use crate::view::Region;
 
     use super::{DotFormat, MermaidFormat, NodeStyle, PresentationStyle};
 

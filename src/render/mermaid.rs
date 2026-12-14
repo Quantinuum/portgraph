@@ -8,7 +8,7 @@ use std::fmt::Display;
 
 use itertools::Itertools;
 
-use crate::algorithms::{lca, LCA};
+use crate::algorithms::{LCA, lca};
 use crate::{Hierarchy, LinkView, NodeIndex, Weights};
 
 use super::{EdgeStyle, NodeStyle, PresentationStyle};

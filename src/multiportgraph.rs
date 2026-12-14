@@ -543,7 +543,8 @@ impl<N: IndexBase, P: IndexBase, PO: IndexBase> MultiPortGraph<N, P, PO> {
             }
             _ => {
                 // TODO: MultiGraph error
-                panic!("A copy must have a single port connecting it to the main node. The node had {} inputs and {} outputs",
+                panic!(
+                    "A copy must have a single port connecting it to the main node. The node had {} inputs and {} outputs",
                     incoming.len(),
                     outgoing.len()
                 )
