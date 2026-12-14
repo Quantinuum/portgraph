@@ -499,7 +499,7 @@ impl IndexBase for u8 {
 
     #[inline(always)]
     unsafe fn to_nonzero_unchecked(self) -> Self::NonZero {
-        Self::NonZero::new_unchecked(self)
+        unsafe { Self::NonZero::new_unchecked(self) }
     }
 
     #[inline(always)]
@@ -517,7 +517,7 @@ impl IndexBase for u16 {
 
     #[inline(always)]
     unsafe fn to_nonzero_unchecked(self) -> Self::NonZero {
-        Self::NonZero::new_unchecked(self)
+        unsafe { Self::NonZero::new_unchecked(self) }
     }
 
     #[inline(always)]
@@ -535,7 +535,7 @@ impl IndexBase for u32 {
 
     #[inline(always)]
     unsafe fn to_nonzero_unchecked(self) -> Self::NonZero {
-        Self::NonZero::new_unchecked(self)
+        unsafe { Self::NonZero::new_unchecked(self) }
     }
 
     #[inline(always)]
@@ -553,7 +553,7 @@ impl IndexBase for u64 {
 
     #[inline(always)]
     unsafe fn to_nonzero_unchecked(self) -> Self::NonZero {
-        Self::NonZero::new_unchecked(self)
+        unsafe { Self::NonZero::new_unchecked(self) }
     }
 
     #[inline(always)]
@@ -571,7 +571,7 @@ impl IndexBase for usize {
 
     #[inline(always)]
     unsafe fn to_nonzero_unchecked(self) -> Self::NonZero {
-        Self::NonZero::new_unchecked(self)
+        unsafe { Self::NonZero::new_unchecked(self) }
     }
 
     #[inline(always)]
@@ -590,11 +590,7 @@ impl<U: IndexBase> BitField<U> {
         }
         let u = U::from_usize(index).unwrap();
         let ret = Self(u);
-        if bit_flag {
-            ret.set_bit_flag()
-        } else {
-            ret
-        }
+        if bit_flag { ret.set_bit_flag() } else { ret }
     }
 
     /// Create a new unset bit field
@@ -795,9 +791,9 @@ mod tests {
 #[cfg(test)]
 #[cfg(feature = "serde")]
 mod test_serde {
-    use crate::boundary::test::line_graph;
     use crate::MultiPortGraph;
     use crate::NodeIndex;
+    use crate::boundary::test::line_graph;
     use rstest::rstest;
 
     #[rstest]

@@ -1,5 +1,5 @@
 //! This module provides functionality for convexity checking in directed acyclic graphs.
-use crate::algorithms::{toposort, ConvexChecker};
+use crate::algorithms::{ConvexChecker, toposort};
 use crate::index::IndexBase;
 use crate::{
     Direction, LinkError, LinkMut, LinkView, NodeIndex, PortIndex, PortMut, PortOffset, PortView,
@@ -546,8 +546,8 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::algorithms::ConvexChecker;
     use crate::LinkMut;
+    use crate::algorithms::ConvexChecker;
     use std::collections::HashSet;
 
     type PortGraph = crate::PortGraph<u32, u32, u16>;

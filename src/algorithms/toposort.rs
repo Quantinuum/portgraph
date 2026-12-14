@@ -347,10 +347,7 @@ where
     /// Returns `true` if the node should be ignored.
     #[inline]
     fn ignore_node(&mut self, node: NodeIndex<G::NodeIndexBase>) -> bool {
-        !self
-            .node_filter
-            .as_mut()
-            .map_or(true, |filter| filter(node))
+        !self.node_filter.as_mut().is_none_or(|filter| filter(node))
     }
 
     /// Returns `true` if the port should be ignored.
@@ -363,7 +360,7 @@ where
         !self
             .port_filter
             .as_mut()
-            .map_or(true, |filter| filter(node, port))
+            .is_none_or(|filter| filter(node, port))
     }
 }
 
@@ -690,11 +687,11 @@ mod test {
                     } else {
                         (b, a)
                     };
-                    if let Some(b_pos) = order.iter().position(|&n| n == nodes[b]) {
-                        if !roots.contains(&nodes[b]) {
-                            let a_pos = order.iter().position(|&n| n == nodes[a]).unwrap();
-                            assert!(a_pos < b_pos, "predecessor emitted after merge");
-                        }
+                    if let Some(b_pos) = order.iter().position(|&n| n == nodes[b])
+                        && !roots.contains(&nodes[b])
+                    {
+                        let a_pos = order.iter().position(|&n| n == nodes[a]).unwrap();
+                        assert!(a_pos < b_pos, "predecessor emitted after merge");
                     }
                 }
             }

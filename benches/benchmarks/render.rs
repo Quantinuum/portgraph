@@ -1,6 +1,6 @@
 //! Benchmarks for the graph renderers.
 
-use criterion::{criterion_group, Criterion};
+use criterion::{Criterion, criterion_group};
 use portgraph::render::{DotFormat, MermaidFormat};
 
 use crate::helpers::*;

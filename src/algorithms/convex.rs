@@ -75,7 +75,7 @@ pub trait CreateConvexChecker<G>: ConvexChecker {
 
 #[cfg(test)]
 mod tests {
-    use crate::{algorithms::convex::ConvexChecker, LinkMut, LinkView, PortMut, PortView};
+    use crate::{LinkMut, LinkView, PortMut, PortView, algorithms::convex::ConvexChecker};
 
     use super::{LineConvexChecker, TopoConvexChecker};
 
