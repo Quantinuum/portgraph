@@ -287,10 +287,10 @@ impl<N: IndexBase> Hierarchy<N> {
 
     /// Ensures that making `node` a child of `parent` would not introduce a cycle.
     fn cycle_check(&self, node: NodeIndex<N>, mut parent: NodeIndex<N>) -> bool {
-        // When `node` does not have any children it can't contain `parent`.
+        // A childless node can only form a cycle by attaching to itself.
         if self.get(node).children[0].is_none() {
             debug_assert!(self.get(node).children[1].is_none());
-            return true;
+            return node != parent;
         }
 
         loop {
@@ -767,6 +767,17 @@ mod test {
     use crate::PortView;
 
     use super::*;
+
+    #[rstest::rstest]
+    fn reject_self_attachment() {
+        let mut hierarchy: Hierarchy = Hierarchy::new();
+        let node = NodeIndex::new(0);
+        assert_eq!(
+            hierarchy.push_child(node, node),
+            Err(AttachError::Cycle { node, parent: node }),
+        );
+        assert!(hierarchy.is_root(node));
+    }
 
     #[test]
     fn test_basic() {
