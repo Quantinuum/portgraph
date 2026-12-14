@@ -227,7 +227,7 @@ impl<N: IndexBase> DynamicTopoSort<N> {
     }
 
     /// Finds a path that leaves the selected nodes and then re-enters them.
-    fn path_reenters_subgraph<G: LinkView<NodeIndexBase = N>>(
+    fn has_path_that_reenters_subgraph<G: LinkView<NodeIndexBase = N>>(
         nodes: &HashSet<NodeIndex<N>>,
         graph: &G,
     ) -> bool {
@@ -478,7 +478,7 @@ where
         let inputs: Vec<PortIndex<G::PortIndexBase>> = inputs.into_iter().collect();
         let outputs: Vec<PortIndex<G::PortIndexBase>> = outputs.into_iter().collect();
         if inputs.is_empty() && outputs.is_empty() {
-            return !DynamicTopoSort::path_reenters_subgraph(&nodes, &self.graph);
+            return !Self::path_reenters_subgraph(&nodes, &self.graph);
         }
 
         let mut min_pos = usize::MAX;
