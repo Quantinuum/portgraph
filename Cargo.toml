@@ -11,8 +11,8 @@ description = "Data structure library for directed graphs with first-level ports
 keywords = ["data-structure", "graph"]
 categories = ["data-structures"]
 
-edition = "2021"
-rust-version = "1.75"
+edition = "2024"
+rust-version = "1.91"
 
 [lib]
 bench = false

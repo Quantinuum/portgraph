@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 
-use crate::algorithms::{toposort, TopoSort};
+use crate::algorithms::{TopoSort, toposort};
 use crate::{Direction, LinkView, NodeIndex, PortIndex, PortView, SecondaryMap, UnmanagedDenseMap};
 
 use super::{ConvexChecker, CreateConvexChecker};

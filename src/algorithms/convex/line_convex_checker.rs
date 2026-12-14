@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use itertools::Itertools;
 use smallvec::SmallVec;
 
-use crate::algorithms::{toposort, TopoSort};
+use crate::algorithms::{TopoSort, toposort};
 use crate::boundary::Boundary;
 use crate::{Direction, LinkView, NodeIndex, PortIndex, PortView, SecondaryMap, UnmanagedDenseMap};
 
@@ -447,7 +447,7 @@ impl<G: LinkView> LineConvexChecker<G> {
         &self,
         &LineInterval { min, max }: &LineInterval,
         line_index: LineIndex,
-    ) -> impl Iterator<Item = NodeIndex<G::NodeIndexBase>> + '_ {
+    ) -> impl Iterator<Item = NodeIndex<G::NodeIndexBase>> + '_ + use<'_, G> {
         self.line_nodes_from(min, line_index)
             .take_while(move |&n| self.get_position(n) <= max)
     }

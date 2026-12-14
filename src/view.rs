@@ -13,8 +13,8 @@ pub mod petgraph;
 use std::collections::HashMap;
 
 use crate::{
-    index::IndexBase, portgraph::PortOperation, Direction, LinkError, NodeIndex, PortIndex,
-    PortOffset,
+    Direction, LinkError, NodeIndex, PortIndex, PortOffset, index::IndexBase,
+    portgraph::PortOperation,
 };
 
 pub use filter::{FilteredGraph, LinkFilter, NodeFilter, NodeFiltered};

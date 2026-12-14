@@ -196,10 +196,7 @@ impl<'graph, N: IndexBase, P: IndexBase, PO: IndexBase> PostOrder<'graph, N, P, 
     /// Returns `true` if the node should be ignored.
     #[inline]
     fn ignore_node(&mut self, node: NodeIndex<N>) -> bool {
-        !self
-            .node_filter
-            .as_mut()
-            .map_or(true, |filter| filter(node))
+        !self.node_filter.as_mut().is_none_or(|filter| filter(node))
     }
 
     /// Returns `true` if the port should be ignored.
@@ -208,7 +205,7 @@ impl<'graph, N: IndexBase, P: IndexBase, PO: IndexBase> PostOrder<'graph, N, P, 
         !self
             .port_filter
             .as_mut()
-            .map_or(true, |filter| filter(node, port))
+            .is_none_or(|filter| filter(node, port))
     }
 }
 

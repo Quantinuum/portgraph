@@ -351,7 +351,9 @@ where
 pub enum CopySubgraphError<P: crate::index::IndexBase = u32> {
     /// Tried to copy an edge crossing a subgraph boundary
     /// when the containing graph is not a [`MultiMut`](crate::MultiMut)
-    #[error("Cannot copy edge between external port {external:?} and (copy of) internal port {internal:?}")]
+    #[error(
+        "Cannot copy edge between external port {external:?} and (copy of) internal port {internal:?}"
+    )]
     #[allow(missing_docs)]
     CantCopyBoundary {
         internal: PortIndex<P>,

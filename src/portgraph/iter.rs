@@ -7,9 +7,9 @@ use std::{
 };
 
 use crate::{
+    Direction, PortView,
     index::{IndexBase, MaybePortIndex},
     portgraph::{NodeEntry, PortEntry, PortGraph},
-    Direction, PortView,
 };
 use crate::{NodeIndex, PortIndex, PortOffset};
 
