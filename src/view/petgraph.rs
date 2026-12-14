@@ -381,7 +381,11 @@ where
     pub fn new(graph: &'g G) -> Self {
         Self {
             graph,
-            ports: Box::new(graph.ports_iter()),
+            ports: Box::new(
+                graph
+                    .ports_iter()
+                    .filter(|&port| graph.port_direction(port) == Some(crate::Direction::Outgoing)),
+            ),
             links: None,
             count: graph.link_count(),
         }
@@ -397,6 +401,7 @@ where
     fn next(&mut self) -> Option<Self::Item> {
         loop {
             if let Some((from, to)) = self.links.as_mut().and_then(|links| links.next()) {
+                self.count -= 1;
                 return Some(EdgeRef {
                     from_node: self.graph.port_node(from).unwrap(),
                     to_node: self.graph.port_node(to).unwrap(),
@@ -460,7 +465,14 @@ where
     ) -> Self {
         Self {
             graph,
-            links: Box::new(graph.links(node, dir)),
+            links: Box::new(
+                graph
+                    .links(node, dir)
+                    .map(move |(local, remote)| match dir {
+                        crate::Direction::Incoming => (remote, local),
+                        crate::Direction::Outgoing => (local, remote),
+                    }),
+            ),
         }
     }
 }
@@ -491,5 +503,37 @@ where
     #[inline]
     fn size_hint(&self) -> (usize, Option<usize>) {
         self.links.size_hint()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::{LinkMut, PortGraph, PortMut};
+    use petgraph::Direction;
+    use petgraph::visit::{EdgeRef, IntoEdgeReferences, IntoEdgesDirected};
+
+    #[rstest::rstest]
+    #[case::incoming(true)]
+    #[case::global(false)]
+    fn edge_refs_keep_direction(#[case] incoming: bool) {
+        let mut graph: PortGraph = PortGraph::new();
+        let source = graph.add_node(0, 1);
+        let target = graph.add_node(1, 0);
+        let link = graph.link_nodes(source, 0, target, 0).unwrap();
+
+        let describe = |edge: super::EdgeRef<_, _>| (edge.source(), edge.target(), edge.id());
+        let edges: Vec<_> = if incoming {
+            graph
+                .edges_directed(target, Direction::Incoming)
+                .map(describe)
+                .collect()
+        } else {
+            let mut edges = graph.edge_references();
+            assert_eq!(edges.next().map(describe), Some((source, target, link)));
+            assert_eq!(edges.next().map(describe), None);
+            assert_eq!(edges.len(), 0);
+            return;
+        };
+        assert_eq!(edges, [(source, target, link)]);
     }
 }
