@@ -20,7 +20,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Install stable toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -42,7 +42,7 @@ jobs:
     if: github.event_name != 'merge_group'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Install latest nightly
         uses: dtolnay/rust-toolchain@nightly
         with:
@@ -61,7 +61,7 @@ jobs:
     permissions:
       checks: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Install stable toolchain
         uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
@@ -75,11 +75,11 @@ jobs:
       - name: Build benchmarks
         run: cargo codspeed build --bench criterion_benches --profile bench
       - name: Run benchmarks
-        uses: CodSpeedHQ/action@v4
+        uses: CodSpeedHQ/action@v5
         with:
           token: ${{ secrets.CODSPEED_TOKEN }}
           run: "cargo codspeed run --bench criterion_benches"
-          mode: "instrumentation"
+          mode: "simulation"
 
   tests:
     runs-on: ubuntu-latest
@@ -97,7 +97,7 @@ jobs:
             isMerge: true
     name: tests (Rust ${{ matrix.rust }})
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - id: toolchain
         uses: dtolnay/rust-toolchain@master
         with:
@@ -122,13 +122,13 @@ jobs:
     runs-on: ubuntu-latest
     name: tests (Rust MSRV, min dependencies)
     steps:
-      - uses: actions/checkout@v6
-      - uses: mozilla-actions/sccache-action@v0.0.10
+      - uses: actions/checkout@v7
+      - uses: mozilla-actions/sccache-action@v0.0.11
       - name: Install MSRV toolchain
         id: toolchain
         uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: "1.75"
+          toolchain: "1.91"
       - name: Install nightly toolchain
         uses: dtolnay/rust-toolchain@master
         with:
@@ -137,29 +137,17 @@ jobs:
       - name: Configure default rust toolchain
         run: rustup override set ${{steps.toolchain.outputs.name}}
       - uses: cargo-bins/cargo-binstall@main
-      - name: Install cargo-minimal-versions
+      - name: Install minimal-version test tools
         run: |
-          # Install older versions that still support rust 1.75
-          cargo binstall cargo-hack@0.6.38 --force
-          cargo binstall cargo-minimal-versions@0.1.32 --force
+          # Use the tools' published lockfiles if binstall has to build them with the MSRV toolchain.
+          cargo binstall --no-confirm --locked cargo-hack@0.6.38 cargo-minimal-versions@0.1.32
       - name: Pin transitive dependencies not compatible with our MSRV
         # Add new dependencies as needed if the check fails due incorrectly set minimum versions in transitive dependencies,
         # you will see a message like:
-        # "package `XXX` cannot be built because it requires rustc YYY or newer, while the currently active rustc version is 1.75.0"
+        # "package `XXX` cannot be built because it requires rustc YYY or newer, while the currently active rustc version is ZZZ"
         run: |
-          rm Cargo.lock
-          cargo add -p portgraph derive_more@=2.0.1
-          cargo add -p portgraph half@=2.4.1
-          cargo add -p portgraph rayon-core@=1.12.1
-          cargo add -p portgraph toml_datetime@=0.7.1
-          cargo add -p portgraph toml_parser@=1.0.2
-          cargo add -p portgraph indexmap@=2.11.4
-          cargo add -p portgraph proptest@=1.8.0
-          cargo add -p portgraph rmp@=0.8.14
-          cargo add -p portgraph getrandom@=0.3.4
-          cargo add -p portgraph tempfile@=3.24.0
-          cargo add -p portgraph clap@=4.5.61
-          cargo add -p portgraph clap_lex@=1.0.1
+          # rm Cargo.lock
+          # cargo add -p portgraph derive_more@=2.0.1
       - name: Build with no features
         run: cargo minimal-versions --direct test --verbose  --no-default-features --no-run
       - name: Tests with no features
@@ -174,6 +162,7 @@ jobs:
     if: ${{ github.event_name == 'pull_request' }}
     uses: Quantinuum/hugrverse-actions/.github/workflows/rs-semver-checks.yml@main
     permissions:
+      contents: read
       pull-requests: write
     secrets:
       # Post as @hugrbot when possible, fallback to the GitHub Actions user for fork PRs.
@@ -184,8 +173,8 @@ jobs:
     needs: [tests, check]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: mozilla-actions/sccache-action@v0.0.10
+      - uses: actions/checkout@v7
+      - uses: mozilla-actions/sccache-action@v0.0.11
       - uses: dtolnay/rust-toolchain@nightly
         with:
           components: llvm-tools-preview

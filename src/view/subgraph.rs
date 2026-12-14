@@ -351,7 +351,9 @@ where
 pub enum CopySubgraphError<P: crate::index::IndexBase = u32> {
     /// Tried to copy an edge crossing a subgraph boundary
     /// when the containing graph is not a [`MultiMut`](crate::MultiMut)
-    #[error("Cannot copy edge between external port {external:?} and (copy of) internal port {internal:?}")]
+    #[error(
+        "Cannot copy edge between external port {external:?} and (copy of) internal port {internal:?}"
+    )]
     #[allow(missing_docs)]
     CantCopyBoundary {
         internal: PortIndex<P>,
@@ -547,6 +549,30 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(miri, ignore = "bitvec 1.1.1 fails Miri Stacked Borrows checks")]
+    fn test_traverse_subgraph_internal_multiport() {
+        let mut graph = MultiPortGraph::new();
+        let input = graph.add_node(0, 1);
+        let source = graph.add_node(1, 1);
+        let used = graph.add_node(1, 1);
+        let unused = graph.add_node(1, 1);
+        let output = graph.add_node(1, 0);
+
+        graph.link_nodes(input, 0, source, 0).unwrap();
+        graph.link_nodes(source, 0, used, 0).unwrap();
+        graph.link_nodes(source, 0, unused, 0).unwrap();
+        graph.link_nodes(used, 0, output, 0).unwrap();
+
+        // Both consumers are internal, but only `used` touches the boundary.
+        let boundary = Boundary::new(graph.inputs(source), graph.outputs(used));
+        let subgraph = Subgraph::new_subgraph(&graph, boundary);
+        assert_eq!(
+            subgraph.nodes_iter().collect::<HashSet<_>>(),
+            HashSet::from([source, used, unused]),
+        );
+    }
+
+    #[test]
     fn test_traverse_subgraph_almost_complete() {
         let graph = graph();
         let (n0, n1, n2, n3, n4, n5) = (0..6).map(NodeIndex::new).collect_tuple().unwrap();
@@ -706,6 +732,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(miri, ignore = "bitvec 1.1.1 fails Miri Stacked Borrows checks")]
     fn test_is_convex() {
         let graph = graph();
         let (n0, n1, n2, _, n4, n5) = (0..6).map(NodeIndex::new).collect_tuple().unwrap();
@@ -743,6 +770,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(miri, ignore = "bitvec 1.1.1 fails Miri Stacked Borrows checks")]
     fn test_is_convex_line() {
         let mut graph: PortGraph = PortGraph::new();
         let n0 = graph.add_node(0, 1);
@@ -899,6 +927,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(miri, ignore = "bitvec 1.1.1 fails Miri Stacked Borrows checks")]
     fn test_copy_in_parent_multi_input() {
         let mut graph: MultiPortGraph = MultiPortGraph::new();
         let n0 = graph.add_node(0, 1);
@@ -937,6 +966,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(miri, ignore = "bitvec 1.1.1 fails Miri Stacked Borrows checks")]
     fn test_copy_in_parent_multi_output() {
         let mut graph: MultiPortGraph = MultiPortGraph::new();
         let n0 = graph.add_node(0, 1);

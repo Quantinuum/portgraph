@@ -1,7 +1,7 @@
-use criterion::{criterion_group, Criterion};
+use criterion::{Criterion, criterion_group};
 use itertools::Itertools;
-use portgraph::algorithms::{LineConvexChecker, TopoConvexChecker};
 use portgraph::PortView;
+use portgraph::algorithms::{LineConvexChecker, TopoConvexChecker};
 
 use crate::helpers::*;
 

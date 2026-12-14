@@ -1187,12 +1187,14 @@ pub(crate) mod test {
         g.link_nodes(node0, 1, node1, 1).unwrap();
 
         assert!(g.input_links(node0).eq([]));
-        assert!(g
-            .output_links(node0)
-            .eq([(node0_output0, node1_input0), (node0_output1, node1_input1)]));
-        assert!(g
-            .all_links(node0)
-            .eq([(node0_output0, node1_input0), (node0_output1, node1_input1)]));
+        assert!(
+            g.output_links(node0)
+                .eq([(node0_output0, node1_input0), (node0_output1, node1_input1)])
+        );
+        assert!(
+            g.all_links(node0)
+                .eq([(node0_output0, node1_input0), (node0_output1, node1_input1)])
+        );
         assert!(g.input_neighbours(node0).eq([]));
         assert!(g.output_neighbours(node0).eq([node1, node1]));
         assert!(g.all_neighbours(node0).eq([node1, node1]));

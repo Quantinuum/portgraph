@@ -6,7 +6,7 @@ use bitvec::vec::BitVec;
 use crate::{Direction, LinkView, NodeIndex, PortIndex, PortView, SecondaryMap};
 
 /// Returns an iterator doing a post-order traversal of a spanning tree in a
-/// [`PortGraph`].
+/// [`PortGraph`](crate::PortGraph).
 ///
 /// The iterator will visit all nodes reachable from the `source`s, returning
 /// the nodes in each subtree following the port order before returning the
@@ -23,6 +23,7 @@ use crate::{Direction, LinkView, NodeIndex, PortIndex, PortView, SecondaryMap};
 /// And traverse it in post-order:
 ///
 /// ```
+/// # if cfg!(miri) { return; } // bitvec 1.1.1 fails Miri Stacked Borrows checks
 /// # use ::portgraph::algorithms::*;
 /// # use ::portgraph::*;
 /// # type PortGraph = ::portgraph::PortGraph<u32, u32, u16>;
@@ -64,7 +65,7 @@ where
 }
 
 /// Returns an iterator doing a post-order traversal of a spanning tree in a
-/// [`PortGraph`], applying a filter to the nodes and ports. No filtered nodes
+/// [`PortGraph`](crate::PortGraph), applying a filter to the nodes and ports. No filtered nodes
 /// are returned, and neither are any nodes only accessible via filtered nodes
 /// or filtered ports.
 ///
@@ -85,6 +86,7 @@ where
 /// And traverse it in post-order:
 ///
 /// ```
+/// # if cfg!(miri) { return; } // bitvec 1.1.1 fails Miri Stacked Borrows checks
 /// # use ::portgraph::algorithms::*;
 /// # use ::portgraph::*;
 /// # type PortGraph = ::portgraph::PortGraph<u32, u32, u16>;
@@ -145,7 +147,7 @@ where
     )
 }
 
-/// Iterator over a [`PortGraph`] in post-order.
+/// Iterator over a [`PortGraph`](crate::PortGraph) in post-order.
 ///
 /// See [`postorder`] for more information.
 #[allow(clippy::type_complexity)]
@@ -234,7 +236,7 @@ where
                     if !self
                         .port_filter
                         .as_mut()
-                        .map_or(true, |filter| filter(next, port))
+                        .is_none_or(|filter| filter(next, port))
                     {
                         continue;
                     }
@@ -246,11 +248,11 @@ where
                         if !self
                             .node_filter
                             .as_mut()
-                            .map_or(true, |filter| filter(link_node))
+                            .is_none_or(|filter| filter(link_node))
                             || !self
                                 .port_filter
                                 .as_mut()
-                                .map_or(true, |filter| filter(link_node, link_endpoint))
+                                .is_none_or(|filter| filter(link_node, link_endpoint))
                         {
                             continue;
                         }
@@ -315,6 +317,7 @@ mod tests {
     type PortGraph = crate::PortGraph<u32, u32, u16>;
 
     #[test]
+    #[cfg_attr(miri, ignore = "bitvec 1.1.1 fails Miri Stacked Borrows checks")]
     fn postorder_tree() {
         let mut graph = PortGraph::new();
         // a ━▸ b ┳━▸ c
@@ -352,6 +355,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(miri, ignore = "bitvec 1.1.1 fails Miri Stacked Borrows checks")]
     fn postorder_dag() {
         let mut graph = PortGraph::new();
         // a -> b -> c
@@ -377,6 +381,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(miri, ignore = "bitvec 1.1.1 fails Miri Stacked Borrows checks")]
     fn postorder_cycle() {
         let mut graph = PortGraph::new();
         // a -> b -> c -> d -> b -> ...
@@ -400,6 +405,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(miri, ignore = "bitvec 1.1.1 fails Miri Stacked Borrows checks")]
     fn postorder_multiport_diamond() {
         let mut graph = MultiPortGraph::<u32>::new();
         // a --> b - -> d
@@ -440,6 +446,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(miri, ignore = "bitvec 1.1.1 fails Miri Stacked Borrows checks")]
     fn postorder_with_filters() {
         let mut graph = PortGraph::new();
         // a -> b -> c

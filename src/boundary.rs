@@ -1,7 +1,7 @@
 //! Algorithms for handling port boundaries in a graph.
 
 use std::borrow::Cow;
-use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::collections::{BTreeMap, HashSet};
 
 use itertools::Itertools;
 
@@ -96,7 +96,7 @@ impl<P: IndexBase> Boundary<P> {
     }
 
     /// Returns an iterator over the input or output ports in the boundary.
-    pub fn ports(&self, dir: Direction) -> impl Iterator<Item = BoundaryPort> {
+    pub fn ports(&self, dir: Direction) -> impl Iterator<Item = BoundaryPort> + use<P> {
         let num_ports = match dir {
             Direction::Incoming => self.inputs.len(),
             Direction::Outgoing => self.outputs.len(),
@@ -109,13 +109,13 @@ impl<P: IndexBase> Boundary<P> {
 
     /// Returns an iterator over the input ports in the boundary.
     #[inline]
-    pub fn inputs(&self) -> impl Iterator<Item = BoundaryPort> {
+    pub fn inputs(&self) -> impl Iterator<Item = BoundaryPort> + use<P> {
         self.ports(Direction::Incoming)
     }
 
     /// Returns an iterator over the output ports in the boundary.
     #[inline]
-    pub fn outputs(&self) -> impl Iterator<Item = BoundaryPort> {
+    pub fn outputs(&self) -> impl Iterator<Item = BoundaryPort> + use<P> {
         self.ports(Direction::Outgoing)
     }
 
@@ -309,42 +309,35 @@ impl<P: IndexBase> Boundary<P> {
         &'g self,
         graph: &'g G,
     ) -> impl Iterator<Item = NodeIndex<G::NodeIndexBase>> + 'g {
-        // For every visited edge, we mark both ports as visited
-        let mut visited = BTreeSet::new();
-
-        // The set of nodes to traverse
-        let mut nodes_to_process: BTreeSet<_> = self
-            .port_indices()
-            .map(|p| {
-                let this_node = graph.port_node(p).unwrap();
-                if let Some(other_port) = graph.port_link(p) {
-                    visited.insert(other_port.into());
-                }
-                visited.insert(p);
-                this_node
-            })
-            .collect();
-
-        if nodes_to_process.is_empty() {
-            // Edge case: no boundary edges, so the subgraph is the entire graph
-            nodes_to_process = graph.nodes_iter().collect();
+        if self.num_ports() == 0 {
+            return itertools::Either::Left(graph.nodes_iter());
         }
 
-        std::iter::successors(nodes_to_process.pop_first(), move |&node| {
-            // Traverse every unvisited edge in `node`
-            for p in graph.all_ports(node) {
-                if visited.insert(p) {
-                    // Visit it
-                    if let Some(other_port) = graph.port_link(p) {
-                        visited.insert(other_port.into());
-                        // Possibly a new node!
-                        let other_node = graph.port_node(other_port).unwrap();
-                        nodes_to_process.insert(other_node);
-                    }
+        let boundary_ports: HashSet<_> = self.port_indices().collect();
+        let mut visited = HashSet::new();
+        let mut nodes_to_process: Vec<_> = self
+            .port_indices()
+            .map(|port| graph.port_node(port).unwrap())
+            .filter(|&node| visited.insert(node))
+            .collect();
+
+        itertools::Either::Right(std::iter::from_fn(move || {
+            let node = nodes_to_process.pop()?;
+            let links = graph
+                .all_ports(node)
+                .filter(|port| !boundary_ports.contains(port))
+                .flat_map(|port| graph.port_links(port));
+            for (_, remote) in links {
+                if boundary_ports.contains(&remote.into()) {
+                    continue;
+                }
+                let other_node = graph.port_node(remote).unwrap();
+                if visited.insert(other_node) {
+                    nodes_to_process.push(other_node);
                 }
             }
-            nodes_to_process.pop_first()
-        })
+            Some(node)
+        }))
     }
 }
 
@@ -537,6 +530,7 @@ pub(crate) mod test {
     }
 
     #[rstest]
+    #[cfg_attr(miri, ignore = "bitvec 1.1.1 fails Miri Stacked Borrows checks")]
     fn test_boundary_new(graph: MultiPortGraph) {
         let nodes = graph.nodes_iter().collect_vec();
 
@@ -564,6 +558,7 @@ pub(crate) mod test {
     }
 
     #[rstest]
+    #[cfg_attr(miri, ignore = "bitvec 1.1.1 fails Miri Stacked Borrows checks")]
     fn test_port_ordering(graph: MultiPortGraph) {
         let nodes = graph.nodes_iter().collect_vec();
         let subgraph = Subgraph::with_nodes(&graph, [nodes[1], nodes[2], nodes[5], nodes[6]]);
@@ -614,6 +609,7 @@ pub(crate) mod test {
     }
 
     #[rstest]
+    #[cfg_attr(miri, ignore = "bitvec 1.1.1 fails Miri Stacked Borrows checks")]
     fn test_order_comparison(graph: MultiPortGraph) {
         let nodes = graph.nodes_iter().collect_vec();
         let subgraph = Subgraph::with_nodes(&graph, [nodes[1], nodes[2], nodes[5], nodes[6]]);
@@ -659,6 +655,7 @@ pub(crate) mod test {
     /// The induced subgraph containing nodes `{0,1,2,3,5,6}`.
     /// Note that `0` is not reachable from the input, and `3` does not reach the output.
     #[rstest]
+    #[cfg_attr(miri, ignore = "bitvec 1.1.1 fails Miri Stacked Borrows checks")]
     fn test_dangling_nodes(graph: MultiPortGraph) {
         let nodes = graph.nodes_iter().collect_vec();
         let in_5_0 = graph.input(nodes[5], 0).unwrap();
