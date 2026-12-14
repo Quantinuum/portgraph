@@ -167,7 +167,7 @@ where
         V: Default,
     {
         if old.into() < self.data.len() {
-            let val = mem::take(self.get_mut(old));
+            let val = mem::replace(&mut self.data[old.into()], self.default.clone());
             let Some(new) = new else { return };
             if new.into() >= self.data.len() {
                 self.resize_for_get_mut(new.into() + 1);
@@ -176,7 +176,7 @@ where
         } else {
             let Some(new) = new else { return };
             if new.into() < self.data.len() {
-                self.data[new.into()] = Default::default();
+                self.data[new.into()] = self.default.clone();
             }
         }
     }
@@ -456,6 +456,18 @@ impl<K, V> FusedIterator for UnmanagedIter<'_, K, V> where K: TryFrom<usize> {}
 #[cfg(test)]
 mod test {
     use super::*;
+
+    #[rstest::rstest]
+    fn rekey_restores_custom_default() {
+        let mut map = UnmanagedDenseMap::<usize, _>::with_capacity_and_default(0, 5);
+        map[0] = 1;
+        map.rekey(0, None);
+        assert_eq!(map[0], 5);
+
+        map[0] = 2;
+        map.rekey(7, Some(0));
+        assert_eq!(map[0], 5);
+    }
 
     #[test]
     fn test_capacity() {
