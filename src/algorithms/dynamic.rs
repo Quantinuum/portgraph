@@ -478,7 +478,7 @@ where
         let inputs: Vec<PortIndex<G::PortIndexBase>> = inputs.into_iter().collect();
         let outputs: Vec<PortIndex<G::PortIndexBase>> = outputs.into_iter().collect();
         if inputs.is_empty() && outputs.is_empty() {
-            return !Self::path_reenters_subgraph(&nodes, &self.graph);
+            return !DynamicTopoSort::has_path_that_reenters_subgraph(&nodes, &self.graph);
         }
 
         let mut min_pos = usize::MAX;
