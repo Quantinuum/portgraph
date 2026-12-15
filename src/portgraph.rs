@@ -796,7 +796,7 @@ impl<N: IndexBase, P: IndexBase, PO: IndexBase> LinkMut for PortGraph<N, P, PO> 
         };
 
         let Some(meta_b) = self.port_meta_valid(port_b) else {
-            return Err(LinkError::UnknownPort { port: port_a });
+            return Err(LinkError::UnknownPort { port: port_b });
         };
 
         if meta_a.direction == meta_b.direction {
@@ -1153,7 +1153,14 @@ pub(crate) mod test {
         assert!(g.link_ports(node0_output, node1_input).is_err());
         g.unlink_port(node0_output);
         g.remove_node(node1);
-        assert!(g.link_ports(node1_output, node0_input).is_err());
+        assert_eq!(
+            g.link_ports(node1_output, node0_input),
+            Err(LinkError::UnknownPort { port: node1_output }),
+        );
+        assert_eq!(
+            g.link_ports(node0_output, node1_input),
+            Err(LinkError::UnknownPort { port: node1_input }),
+        );
     }
 
     #[test]
