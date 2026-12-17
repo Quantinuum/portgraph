@@ -229,24 +229,25 @@ impl<N: IndexBase, P: IndexBase, PO: IndexBase> PortMut for MultiPortGraph<N, P,
     ) where
         F: FnMut(PortIndex<P>, PortOperation<P>),
     {
-        let mut dropped_ports = Vec::new();
+        let mut dropped_copies = Vec::new();
         let rekey_wrapper = |port: PortIndex<P>, op: PortOperation<P>| {
             match op {
                 PortOperation::Removed { old_link } => {
-                    if *self.multiport.get(port.index()) {
-                        dropped_ports.push((port, old_link.expect("Multiport node has no link")));
+                    // A surviving port can move into this slot during the resize.
+                    if self.multiport.take(port.index()) {
+                        dropped_copies.push(old_link.expect("Multiport node has no link"));
                     }
                 }
                 PortOperation::Moved { new_index } => {
-                    self.multiport.swap(port.index(), new_index.index())
+                    self.multiport.rekey(port.index(), Some(new_index.index()));
                 }
             }
             rekey(port, op);
         };
         self.graph
             .set_num_ports(node, incoming, outgoing, rekey_wrapper);
-        for (port, old_link) in dropped_ports {
-            self.remove_copy_node(port, old_link);
+        for copy_port in dropped_copies {
+            self.remove_copy_node(copy_port);
         }
     }
 
@@ -327,7 +328,9 @@ impl<N: IndexBase, P: IndexBase, PO: IndexBase> LinkMut for MultiPortGraph<N, P,
                 .graph
                 .port_link(port)
                 .expect("MultiPortGraph error: a port marked as multiport has no link.");
-            self.remove_copy_node(port, link)
+            let peer = self.remove_copy_node(link);
+            self.multiport.set(port.index(), false);
+            peer
         } else {
             self.graph.unlink_port(port).map(SubportIndex::new_unique)
         }
@@ -380,12 +383,8 @@ impl<N: IndexBase, P: IndexBase, PO: IndexBase> MultiMut for MultiPortGraph<N, P
 impl<N: IndexBase, P: IndexBase, PO: IndexBase> MultiPortGraph<N, P, PO> {
     /// Remove an internal copy node.
     ///
-    /// Returns one of the links, if the node was connected
-    fn remove_copy_node(
-        &mut self,
-        main_node_port: PortIndex<P>,
-        copy_port: PortIndex<P>,
-    ) -> Option<SubportIndex<P>> {
+    /// The caller clears the multiport flag on the main port.
+    fn remove_copy_node(&mut self, copy_port: PortIndex<P>) -> Option<SubportIndex<P>> {
         let copy_node = self.graph.port_node(copy_port).unwrap();
         let dir = self.port_direction(copy_port).unwrap();
         debug_assert!(self.copy_node.get(copy_node));
@@ -395,7 +394,6 @@ impl<N: IndexBase, P: IndexBase, PO: IndexBase> MultiPortGraph<N, P, PO> {
 
         let mut subports = self.graph._ports(copy_node, dir.reverse());
         self.multiport.set(copy_port.index(), false);
-        self.multiport.set(main_node_port.index(), false);
         self.copy_node.set(copy_node.index(), false);
         self.graph.remove_node(copy_node);
         self.copy_node_count -= 1;
@@ -687,6 +685,31 @@ pub(crate) mod test {
     use super::*;
     use crate::PortGraph;
     use itertools::Itertools;
+
+    #[rstest::rstest]
+    #[case::dropped(false)]
+    #[case::moved(true)]
+    #[cfg_attr(miri, ignore = "bitvec 1.1.1 fails Miri Stacked Borrows checks")]
+    fn resize_shared_input(#[case] keep_shared_output: bool) {
+        let mut graph: MultiPortGraph = MultiPortGraph::new();
+        let first = graph.add_node(0, 1);
+        let second = graph.add_node(0, 1);
+        let middle = graph.add_node(4, 4);
+        let last = graph.add_node(1, 0);
+        graph.link_nodes(first, 0, middle, 0).unwrap();
+        graph.link_nodes(second, 0, middle, 0).unwrap();
+        let remaining = if keep_shared_output { 2 } else { 0 };
+        for _ in 0..remaining {
+            graph.link_nodes(middle, 0, last, 0).unwrap();
+        }
+
+        graph.set_num_ports(middle, 0, 5, |_, _| {});
+        assert_eq!(graph.link_count(), remaining);
+        assert_eq!(
+            graph.output_neighbours(middle).collect::<Vec<_>>(),
+            vec![last; remaining],
+        );
+    }
 
     #[test]
     fn create_graph() {
