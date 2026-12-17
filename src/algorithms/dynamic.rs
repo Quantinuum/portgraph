@@ -226,32 +226,24 @@ impl<N: IndexBase> DynamicTopoSort<N> {
         &self.order
     }
 
-    fn has_path_outside_subgraph<G: LinkView<NodeIndexBase = N>>(
-        &self,
-        start: NodeIndex<N>,
-        end: NodeIndex<N>,
-        min_pos: usize,
-        max_pos: usize,
+    /// Finds a path that leaves the selected nodes and then re-enters them.
+    fn has_path_that_reenters_subgraph<G: LinkView<NodeIndexBase = N>>(
         nodes: &HashSet<NodeIndex<N>>,
         graph: &G,
     ) -> bool {
+        let mut pending: Vec<_> = nodes
+            .iter()
+            .flat_map(|&node| graph.output_neighbours(node))
+            .filter(|node| !nodes.contains(node))
+            .collect();
         let mut visited = HashSet::new();
-        let mut queue = VecDeque::new();
-        queue.push_back(start);
-        while let Some(node) = queue.pop_front() {
-            if !nodes.contains(&node) && node != start {
+
+        while let Some(node) = pending.pop() {
+            if nodes.contains(&node) {
                 return true;
             }
-            if node == end {
-                continue;
-            }
             if visited.insert(node) {
-                for n in graph.output_neighbours(node) {
-                    let n_pos = *self.node_to_pos.get(&n).unwrap_or(&usize::MAX);
-                    if n_pos >= min_pos && n_pos <= max_pos {
-                        queue.push_back(n);
-                    }
-                }
+                pending.extend(graph.output_neighbours(node));
             }
         }
         false
@@ -485,6 +477,10 @@ where
         }
         let inputs: Vec<PortIndex<G::PortIndexBase>> = inputs.into_iter().collect();
         let outputs: Vec<PortIndex<G::PortIndexBase>> = outputs.into_iter().collect();
+        if inputs.is_empty() && outputs.is_empty() {
+            return !DynamicTopoSort::has_path_that_reenters_subgraph(&nodes, &self.graph);
+        }
+
         let mut min_pos = usize::MAX;
         let mut max_pos = 0;
 
@@ -495,31 +491,6 @@ where
             } else {
                 return false;
             }
-        }
-
-        if inputs.is_empty() && outputs.is_empty() {
-            for &start in &nodes {
-                for &end in &nodes {
-                    if start == end {
-                        continue;
-                    }
-                    let start_pos = *self.topo_sort.node_to_pos.get(&start).unwrap();
-                    let end_pos = *self.topo_sort.node_to_pos.get(&end).unwrap();
-                    if start_pos < end_pos
-                        && self.topo_sort.has_path_outside_subgraph(
-                            start,
-                            end,
-                            min_pos,
-                            max_pos,
-                            &nodes,
-                            &self.graph,
-                        )
-                    {
-                        return false;
-                    }
-                }
-            }
-            return true;
         }
 
         for &output in &outputs {
@@ -553,6 +524,18 @@ mod tests {
     type PortGraph = crate::PortGraph<u32, u32, u16>;
     type NodeIndex = crate::NodeIndex<u32>;
     type DynamicTopoSortError = super::DynamicTopoSortError<u32>;
+
+    #[rstest::rstest]
+    fn convexity_requires_a_path_to_reenter() {
+        let mut checker = DynamicTopoConvexChecker::new(PortGraph::new());
+        let [_, outside, end, start] = std::array::from_fn(|_| checker.add_node(1, 1));
+
+        checker.link_nodes(start, 0, outside, 0).unwrap();
+        assert!(checker.is_convex([start, end], [], []));
+
+        checker.link_nodes(outside, 0, end, 0).unwrap();
+        assert!(!checker.is_convex([start, end], [], []));
+    }
 
     #[test]
     fn test_convex_with_ports() {
