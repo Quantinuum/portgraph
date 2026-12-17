@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.17.0](https://github.com/Quantinuum/portgraph/compare/v0.16.4...v0.17.0) - 2026-12-17
+
+### Bug Fixes
+
+- Fix shared boundaries and empty convexity checks ([#326](https://github.com/Quantinuum/portgraph/pull/326))
+- `rekey` using incorrect type default ([#332](https://github.com/Quantinuum/portgraph/pull/332))
+- Incorrect node reported in `link_ports` error ([#333](https://github.com/Quantinuum/portgraph/pull/333))
+- `FilteredGraph::link_count()` counting edges twice ([#331](https://github.com/Quantinuum/portgraph/pull/331))
+- Incorrect Petgraph edge iterators ([#330](https://github.com/Quantinuum/portgraph/pull/330))
+- Reject self-parenting in hierarchies ([#325](https://github.com/Quantinuum/portgraph/pull/325))
+
+### New Features
+
+- [**breaking**] Update MSRV to 1.91 and rust edition 2024 ([#323](https://github.com/Quantinuum/portgraph/pull/323))
+- [**breaking**] Enable PostOrder for MultiPortGraph ([#307](https://github.com/Quantinuum/portgraph/pull/307))
+
 ## [0.16.4](https://github.com/Quantinuum/portgraph/compare/v0.16.3...v0.16.4) - 2026-11-24
 
 ### Bug Fixes
