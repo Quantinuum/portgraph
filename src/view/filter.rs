@@ -232,6 +232,7 @@ where
 
     fn link_count(&self) -> usize {
         self.nodes_iter()
+            // Only count links from one end.
             .flat_map(|node| self.output_links(node))
             .count()
     }
